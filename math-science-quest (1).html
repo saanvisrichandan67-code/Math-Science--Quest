@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math &amp; Science Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#0A1220;
+    --paper-2:#111D33;
+    --panel:#101B30;
+    --ink:#EAF1FA;
+    --ink-soft:#8CA0BE;
+    --chalkboard:#16223D;
+    --chalkboard-2:#1C2C4C;
+    --graphline:rgba(79,209,197,0.10);
+    --amber:#F5A623;
+    --amber-soft:rgba(245,166,35,0.16);
+    --leaf:#38D9A9;
+    --leaf-soft:rgba(56,217,169,0.14);
+    --coral:#FF6B6B;
+    --coral-soft:rgba(255,107,107,0.14);
+    --violet:#9B8CFF;
+    --violet-soft:rgba(155,140,255,0.16);
+    --cyan:#4FD1F5;
+    --line:rgba(255,255,255,0.09);
+    --radius:16px;
+    --shadow: 0 1px 0 rgba(0,0,0,0.35), 0 14px 36px rgba(0,0,0,0.5);
+    --glow-amber: 0 0 0 1px rgba(245,166,35,0.4), 0 0 26px rgba(245,166,35,0.28);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 12% -6%, rgba(245,166,35,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(79,209,245,0.09), transparent 55%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, var(--graphline) 39px, var(--graphline) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, var(--graphline) 39px, var(--graphline) 40px),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:20px 18px 60px;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0 0 8px;letter-spacing:-0.01em;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    font-size:11px;
+    color:var(--amber);
+    margin:0 0 6px;
+    font-weight:600;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;border:none;}
+  button:focus-visible, a:focus-visible, .choice:focus-visible{outline:3px solid var(--amber); outline-offset:2px;}
+  .btn{
+    background:linear-gradient(180deg, var(--chalkboard-2), var(--chalkboard));
+    color:var(--ink);
+    padding:13px 22px;
+    border-radius:11px;
+    font-weight:700;
+    font-size:15px;
+    box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,0.08);
+    transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+  }
+  .btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08);}
+  .btn:active:not(:disabled){transform:translateY(0px) scale(.98);}
+  .btn.secondary{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;padding:11px 20px;}
+  .btn.secondary:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan);}
+  .btn.amber{background:linear-gradient(180deg,#FFC15C,var(--amber));color:#241400;box-shadow:var(--glow-amber);border:none;}
+  .btn.coral{background:linear-gradient(180deg,#FF8A7A,var(--coral));color:#2b0a05;box-shadow:0 0 0 1px rgba(255,107,107,0.4), 0 0 26px rgba(255,107,107,0.3);border:none;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none;}
+
+  @keyframes screenIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .screen-enter{animation:screenIn .38s ease both;}
+  @keyframes xpPop{0%{opacity:0;transform:translateY(4px) scale(.85);}60%{opacity:1;transform:translateY(-2px) scale(1.06);}100%{opacity:1;transform:translateY(0) scale(1);}}
+  @keyframes shimmer{0%{background-position:-120px 0;}100%{background-position:220px 0;}}
+
+  /* ---- top bar / dashboard ---- */
+  .topbar{
+    background:linear-gradient(155deg, var(--chalkboard-2), var(--chalkboard));
+    color:var(--ink);
+    border-radius:18px;padding:16px 20px;margin-bottom:18px;
+    box-shadow:var(--shadow);border:1px solid rgba(255,255,255,0.06);
+  }
+  .topbar-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-badge{
+    width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#FFC15C,var(--amber));
+    display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;color:#241400;
+    box-shadow:var(--glow-amber);
+  }
+  .brand-name{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;letter-spacing:-0.01em;}
+  .level-block{display:flex;align-items:center;gap:10px;}
+  .level-chip{
+    background:rgba(245,166,35,0.14);color:var(--amber);font-family:'JetBrains Mono',monospace;font-weight:700;
+    padding:6px 12px;border-radius:20px;font-size:12px;white-space:nowrap;border:1px solid rgba(245,166,35,0.35);
+  }
+  .xp-bar-outer{width:140px;height:9px;background:rgba(255,255,255,0.10);border-radius:6px;overflow:hidden;}
+  .xp-bar-inner{height:100%;background:linear-gradient(90deg,var(--amber),#FFD98C);border-radius:6px;transition:width .5s ease;
+    background-size:200px 100%;animation:shimmer 2.2s linear infinite;}
+  .dash-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed rgba(255,255,255,0.10);}
+  .stat-pill{
+    flex:1;min-width:110px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
+    border-radius:10px;padding:8px 12px;
+  }
+  .stat-pill .sv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;color:var(--cyan);}
+  .stat-pill .sl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin-top:1px;}
+
+  .nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px;}
+  .nav button{
+    background:var(--panel);color:var(--ink-soft);padding:9px 15px;border-radius:20px;
+    font-size:13px;font-weight:600;border:1px solid var(--line);transition:all .15s ease;
+  }
+  .nav button:hover:not(:disabled){color:var(--ink);border-color:var(--cyan);}
+  .nav button.active{background:var(--amber);color:#241400;border-color:var(--amber);}
+  .nav button:disabled{opacity:.35;cursor:not-allowed;}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px;box-shadow:var(--shadow);margin-bottom:18px;
+  }
+
+  /* ---- cover / hero ---- */
+  .cover{text-align:center;padding:56px 22px 44px;position:relative;overflow:hidden;}
+  .cover::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 0%, rgba(245,166,35,0.14), transparent 55%);
+  }
+  .cover>*{position:relative;z-index:1;}
+  .cover .brand-badge-lg{
+    width:68px;height:68px;border-radius:16px;background:linear-gradient(135deg,#FFC15C,var(--amber));margin:0 auto 20px;
+    display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:30px;color:#241400;box-shadow:var(--glow-amber);
+  }
+  .cover .kicker{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.22em;color:var(--cyan);
+    text-transform:uppercase;margin-bottom:10px;
+  }
+  .cover h1{
+    font-size:44px;line-height:1.05;margin-bottom:4px;
+    background:linear-gradient(90deg,#FFF,var(--amber) 60%,var(--cyan));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .cover h1.sub{font-size:20px;letter-spacing:.06em;color:var(--ink-soft);-webkit-text-fill-color:var(--ink-soft);background:none;margin-bottom:24px;font-family:'JetBrains Mono',monospace;font-weight:600;}
+  .cover p.tag{color:var(--ink-soft);font-size:16px;margin-bottom:26px;}
+  .chip-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:22px 0 28px;}
+  .chip{
+    background:rgba(255,255,255,0.04);border:1px solid var(--line);border-radius:24px;
+    padding:9px 16px;font-size:13.5px;font-weight:600;color:var(--ink);
+  }
+  .cover-meta{
+    display:inline-flex;gap:18px;flex-wrap:wrap;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);
+    border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);
+    padding:14px 0;margin:26px 0;width:100%;
+  }
+  .cover-owner{margin-top:24px;font-size:13px;color:var(--ink-soft);line-height:1.7;}
+  .cover-owner b{color:var(--ink);}
+  .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:26px 0;text-align:left;}
+  .feature-grid .f{background:rgba(255,255,255,0.03);border-radius:12px;padding:14px 16px;border:1px solid var(--line);transition:border-color .15s ease, transform .15s ease;}
+  .feature-grid .f:hover{border-color:var(--amber);transform:translateY(-2px);}
+  .feature-grid .f .ico{font-size:19px;}
+  .feature-grid .f h4{margin:8px 0 2px;font-size:13px;font-family:'Inter',sans-serif;font-weight:700;}
+  .feature-grid .f p{margin:0;font-size:12px;color:var(--ink-soft);line-height:1.4;}
+
+  /* ---- trail ---- */
+  .progress-line{height:6px;background:rgba(255,255,255,0.06);border-radius:6px;overflow:hidden;margin-bottom:14px;}
+  .progress-line-inner{height:100%;background:linear-gradient(90deg,var(--cyan),var(--amber));border-radius:6px;transition:width .4s ease;}
+  .trail-wrap{overflow-x:auto;padding:2px 2px 16px;}
+  .trail{display:flex;align-items:center;gap:4px;min-width:max-content;}
+  .trail .node{
+    width:24px;height:24px;border-radius:50%;background:var(--paper-2);border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9px;
+    color:var(--ink-soft);flex-shrink:0;transition:all .25s ease;
+  }
+  .trail .node.correct{background:var(--leaf);border-color:var(--leaf);color:#06281f;}
+  .trail .node.wrong{background:var(--coral);border-color:var(--coral);color:#2b0a05;}
+  .trail .node.current{border-color:var(--amber);box-shadow:0 0 0 4px var(--amber-soft);color:var(--amber);}
+  .trail .seg{width:14px;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 4px,transparent 4px 7px);flex-shrink:0;}
+
+  /* ---- quiz ---- */
+  .q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+  .tag{
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;
+    text-transform:uppercase;letter-spacing:0.05em;border:1px solid transparent;
+  }
+  .tag.math{background:rgba(79,209,245,0.12);color:var(--cyan);border-color:rgba(79,209,245,0.3);}
+  .tag.science{background:var(--leaf-soft);color:var(--leaf);border-color:rgba(56,217,169,0.3);}
+  .tag.boss{background:var(--violet-soft);color:var(--violet);border-color:rgba(155,140,255,0.35);}
+  .q-count{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);}
+  .question-text{font-size:22px;line-height:1.4;margin:6px 0 22px;font-weight:700;font-family:'Space Grotesk',sans-serif;}
+  .choices{display:grid;gap:10px;}
+  .choice{
+    text-align:left;background:rgba(255,255,255,0.03);border:1.5px solid var(--line);border-radius:12px;
+    padding:14px 16px;font-size:15px;color:var(--ink);transition:all .15s ease;
+  }
+  .choice:hover:not(:disabled){border-color:var(--cyan);background:rgba(79,209,245,0.06);transform:translateX(2px);}
+  .choice.selected{border-color:var(--amber);background:var(--amber-soft);}
+  .choice.correct-answer{background:var(--leaf-soft);border-color:var(--leaf);color:#B9F5E2;}
+  .choice.wrong-answer{background:var(--coral-soft);border-color:var(--coral);color:#FFD3D3;}
+  .choice:disabled{cursor:default;}
+  .choice:disabled:hover{transform:none;}
+  .action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center;}
+  .feedback-box{margin-top:16px;padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.5;font-weight:600;}
+  .feedback-box.ok{background:var(--leaf-soft);color:#B9F5E2;}
+  .feedback-box.no{background:var(--coral-soft);color:#FFD3D3;}
+  .concept-box{margin-top:10px;padding:14px 16px;border-radius:12px;background:var(--violet-soft);border:1px dashed rgba(155,140,255,0.4);font-size:13.5px;line-height:1.5;color:#E3DFFF;}
+  .hint-box{margin-top:10px;padding:12px 16px;border-radius:12px;background:var(--amber-soft);border:1px dashed rgba(245,166,35,0.4);color:#FFDDA3;font-size:13.5px;}
+  .xp-toast{
+    display:inline-block;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;
+    background:linear-gradient(180deg,#FFC15C,var(--amber));color:#241400;padding:3px 10px;border-radius:20px;margin-left:8px;
+    animation:xpPop .45s ease both;
+  }
+
+  /* ---- results ---- */
+  .score-hero{text-align:center;padding:10px 0 6px;}
+  .score-num{font-family:'Space Grotesk',sans-serif;font-size:54px;font-weight:700;
+    background:linear-gradient(90deg,var(--amber),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .score-sub{color:var(--ink-soft);font-size:14px;margin-bottom:18px;}
+  .split-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0;}
+  .split-card{background:rgba(255,255,255,0.03);border-radius:12px;padding:14px;text-align:center;border:1px solid var(--line);}
+  .split-card .n{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--cyan);}
+
+  /* ---- vault: case files ---- */
+  .vault-item{
+    position:relative;border:1px solid var(--line);border-left:3px solid var(--coral);border-radius:10px;
+    padding:16px 18px 14px;margin-bottom:12px;background:rgba(255,107,107,0.04);
+  }
+  .vault-item .case-label{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--coral);margin-bottom:8px;display:flex;justify-content:space-between;
+  }
+  .vault-item .vq{font-weight:700;margin-bottom:8px;font-size:14.5px;font-family:'Space Grotesk',sans-serif;}
+  .vault-item .va{font-size:13px;color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:8px;}
+  .vault-item .va b{color:var(--leaf);}
+  .empty-state{text-align:center;padding:40px 20px;color:var(--ink-soft);}
+  .empty-state .ico{font-size:30px;margin-bottom:10px;}
+
+  /* ---- knowledge map: region cards ---- */
+  .map-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin:2px 0 18px;font-family:'JetBrains Mono',monospace;}
+  .map-legend span{display:inline-flex;align-items:center;gap:5px;}
+  .topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+  .topic-card{border-radius:14px;padding:16px;border:1px solid var(--line);background:rgba(255,255,255,0.03);position:relative;overflow:hidden;}
+  .topic-card .region-ico{font-size:20px;}
+  .topic-card h4{margin:8px 0 10px;font-size:13.5px;font-family:'Space Grotesk',sans-serif;min-height:34px;}
+  .topic-card .pct{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;}
+  .topic-card .region-bar{height:6px;border-radius:6px;background:rgba(255,255,255,0.08);margin:8px 0 10px;overflow:hidden;}
+  .topic-card .region-bar-inner{height:100%;border-radius:6px;transition:width .5s ease;}
+  .topic-card .lab{font-size:10.5px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.05em;display:inline-block;padding:3px 9px;border-radius:20px;}
+  .topic-card.strong{border-color:rgba(56,217,169,0.35);}
+  .topic-card.strong .pct{color:var(--leaf);}
+  .topic-card.strong .region-bar-inner{background:var(--leaf);}
+  .topic-card.strong .lab{background:var(--leaf-soft);color:var(--leaf);}
+  .topic-card.developing{border-color:rgba(245,166,35,0.35);}
+  .topic-card.developing .pct{color:var(--amber);}
+  .topic-card.developing .region-bar-inner{background:var(--amber);}
+  .topic-card.developing .lab{background:var(--amber-soft);color:var(--amber);}
+  .topic-card.weak{border-color:rgba(255,107,107,0.4);}
+  .topic-card.weak .pct{color:var(--coral);}
+  .topic-card.weak .region-bar-inner{background:var(--coral);}
+  .topic-card.weak .lab{background:var(--coral-soft);color:var(--coral);}
+  .topic-card.unattempted{opacity:.6;}
+  .topic-card.unattempted .pct{color:var(--ink-soft);}
+  .topic-card.unattempted .region-bar-inner{background:var(--line);}
+  .topic-card.unattempted .lab{background:rgba(255,255,255,0.06);color:var(--ink-soft);}
+
+  /* ---- lab / simulations ---- */
+  .sim-card{border:1px solid var(--line);border-radius:16px;padding:22px;background:rgba(255,255,255,0.025);margin-bottom:18px;}
+  .sim-title{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+  .formula-strip{
+    display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:13px;
+    background:rgba(79,209,245,0.08);border:1px solid rgba(79,209,245,0.25);color:var(--cyan);
+    padding:5px 12px;border-radius:20px;margin:6px 0 4px;
+  }
+  .sim-stage{
+    background:radial-gradient(ellipse at 50% 0%, rgba(79,209,245,0.10), transparent 60%), var(--chalkboard);
+    border-radius:12px;height:120px;position:relative;overflow:hidden;margin:16px 0;
+    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 40px);
+    border:1px solid rgba(255,255,255,0.06);
+  }
+  .sim-object{
+    position:absolute;bottom:14px;width:36px;height:36px;border-radius:9px;
+    background:linear-gradient(135deg,#FFC15C,var(--amber));box-shadow:var(--glow-amber);
+    display:flex;align-items:center;justify-content:center;font-size:17px;transition:left .05s linear;
+  }
+  .sim-controls{display:grid;gap:18px;margin-top:16px;}
+  .sim-control label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:7px;}
+  .sim-control label span{font-family:'JetBrains Mono',monospace;color:var(--cyan);}
+  input[type=range]{width:100%;accent-color:var(--amber);}
+  .sim-readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:16px;}
+  .sim-readout .r{background:rgba(255,255,255,0.03);border:1px solid var(--line);border-radius:10px;padding:11px 12px;text-align:center;}
+  .sim-readout .r .v{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;color:var(--amber);}
+  .sim-readout .r .l{font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
+
+  .boss-banner{
+    background:linear-gradient(120deg, #2A1140, #3A1030);color:var(--violet);border-radius:16px;padding:20px 22px;margin-bottom:18px;
+    border:1px solid rgba(155,140,255,0.35);position:relative;overflow:hidden;
+  }
+  .boss-banner::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 400px 200px at 90% 0%, rgba(255,107,107,0.18), transparent 60%);}
+  .boss-banner>*{position:relative;z-index:1;}
+  .boss-banner .bb-title{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:#fff;letter-spacing:.02em;margin-bottom:2px;}
+  .boss-banner .bb-sub{font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.08em;color:var(--violet);text-transform:uppercase;}
+  .locked-card{text-align:center;padding:44px 20px;}
+  .locked-card .ico{font-size:32px;margin-bottom:10px;}
+
+  footer.credit{
+    text-align:center;color:var(--ink-soft);font-size:12px;margin-top:30px;font-family:'JetBrains Mono',monospace;
+  }
+  @media (max-width:560px){
+    .cover h1{font-size:32px;}
+    .cover h1.sub{font-size:15px;}
+    .score-num{font-size:40px;}
+    .topbar{padding:12px 14px;}
+    .boss-banner .bb-title{font-size:21px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ========================= DATA ========================= */
+const STUDENT_NAME = "Saanvi Srichandan";
+const SCHOOL_NAME = "Delhi Public School Nacharam";
+
+const MAIN_POOL = [
+  {id:"m1",subject:"Math",topic:"Algebra",q:"Simplify (x + 3)(x − 3).",options:["x² − 9","x² + 9","x² − 6x + 9","x² + 6x − 9"],correct:"x² − 9",hint:"Use the identity (a+b)(a−b) = a² − b².",explain:"This is the difference-of-squares identity: (a+b)(a−b) = a² − b², so with a=x, b=3 the answer is x² − 9."},
+  {id:"m2",subject:"Math",topic:"Number Systems",q:"Which of these is an irrational number?",options:["√16","√25","√2","√9"],correct:"√2",hint:"An irrational number's decimal expansion never ends or repeats.",explain:"√16=4, √25=5 and √9=3 are all whole numbers, but √2 cannot be written as p/q, so it's irrational."},
+  {id:"m3",subject:"Math",topic:"Linear Equations",q:"Solve: 2x − 5 = 11. Find x.",options:["8","3","6","−3"],correct:"8",hint:"Add 5 to both sides first, then divide by 2.",explain:"2x − 5 = 11 → 2x = 16 → x = 8."},
+  {id:"m4",subject:"Math",topic:"Mensuration",q:"Find the area of a circle of radius 7 cm. (Use π = 22/7)",options:["154 cm²","144 cm²","44 cm²","22 cm²"],correct:"154 cm²",hint:"Area of a circle = πr².",explain:"Area = (22/7) × 7 × 7 = 154 cm²."},
+  {id:"m5",subject:"Math",topic:"Geometry",q:"What is the sum of the interior angles of a quadrilateral?",options:["360°","180°","270°","450°"],correct:"360°",hint:"A quadrilateral can be split into two triangles.",explain:"Since a quadrilateral splits into 2 triangles of 180° each, the total is 2 × 180° = 360°."},
+  {id:"m6",subject:"Math",topic:"Trigonometry",q:"What is the value of sin 30°?",options:["1/2","1","√3/2","0"],correct:"1/2",hint:"This is one of the standard trigonometric ratio values.",explain:"sin 30° is a standard angle value equal to 1/2."},
+  {id:"m7",subject:"Math",topic:"Statistics",q:"Find the mean of: 4, 8, 6, 10, 12.",options:["8","10","6","9"],correct:"8",hint:"Mean = sum of values ÷ number of values.",explain:"(4+8+6+10+12) = 40, and 40 ÷ 5 = 8."},
+  {id:"m8",subject:"Math",topic:"Quadratic Equations",q:"What are the roots of x² − 5x + 6 = 0?",options:["2, 3","1, 6","−2, −3","2, −3"],correct:"2, 3",hint:"Find two numbers that multiply to 6 and add to 5.",explain:"x² − 5x + 6 factors as (x−2)(x−3), so the roots are x = 2 and x = 3."},
+  {id:"m9",subject:"Math",topic:"Coordinate Geometry",q:"Find the distance between the points (0,0) and (3,4).",options:["5","7","25","4"],correct:"5",hint:"Use the distance formula: √(x² + y²).",explain:"Distance = √(3² + 4²) = √25 = 5."},
+  {id:"m10",subject:"Math",topic:"Circles",q:"A chord that passes through the centre of a circle is called a:",options:["Diameter","Radius","Tangent","Secant"],correct:"Diameter",hint:"It is the longest possible chord in a circle.",explain:"A diameter is a chord passing through the centre, and it is always the longest chord."},
+  {id:"m11",subject:"Math",topic:"Algebra",q:"Factorise x² − 16.",options:["(x−4)(x+4)","(x−8)(x+2)","(x−2)(x+8)","(x+16)(x−1)"],correct:"(x−4)(x+4)",hint:"This is another difference-of-squares case, with b = 4.",explain:"x² − 16 = x² − 4² = (x−4)(x+4)."},
+  {id:"m12",subject:"Math",topic:"Number Systems",q:"Which of these is a rational number lying between 1 and 2?",options:["3/2","5/2","1/3","0"],correct:"3/2",hint:"It must be strictly greater than 1 and less than 2.",explain:"3/2 = 1.5, which lies between 1 and 2 and can be written as p/q."},
+  {id:"m13",subject:"Math",topic:"Linear Equations",q:"If 3 pens cost ₹45, what is the cost of 1 pen?",options:["₹15","₹10","₹45","₹5"],correct:"₹15",hint:"Divide the total cost by the number of pens.",explain:"₹45 ÷ 3 = ₹15 per pen."},
+  {id:"m14",subject:"Math",topic:"Mensuration",q:"Find the volume of a cube with side 4 cm.",options:["64 cm³","16 cm³","48 cm³","12 cm³"],correct:"64 cm³",hint:"Volume of a cube = side³.",explain:"4 × 4 × 4 = 64 cm³."},
+  {id:"m15",subject:"Math",topic:"Trigonometry",q:"What is the value of cos 0°?",options:["1","0","−1","Undefined"],correct:"1",hint:"This is a standard trigonometric value at 0°.",explain:"By definition, cos 0° = 1."},
+
+  {id:"s1",subject:"Science",topic:"Motion",q:"What is the SI unit of speed?",options:["m/s","km/hr","m","s"],correct:"m/s",hint:"Speed = distance ÷ time — think of the base SI units.",explain:"Speed is distance (metres) divided by time (seconds), giving the unit m/s."},
+  {id:"s2",subject:"Science",topic:"Force & Laws of Motion",q:"Newton's First Law of Motion is also known as the Law of:",options:["Inertia","Gravitation","Momentum","Reaction"],correct:"Inertia",hint:"It describes an object's resistance to a change in motion.",explain:"Newton's First Law says a body resists changes to its state of rest or motion — this property is called inertia."},
+  {id:"s3",subject:"Science",topic:"Gravitation",q:"What is the SI unit of force?",options:["Newton","Joule","Watt","Pascal"],correct:"Newton",hint:"Think of the unit that comes from F = ma.",explain:"Force = mass × acceleration, and its SI unit (kg·m/s²) is called the Newton."},
+  {id:"s4",subject:"Science",topic:"Work & Energy",q:"Work done is equal to Force multiplied by:",options:["Distance moved","Time taken","Mass","Speed"],correct:"Distance moved",hint:"W = F × d.",explain:"Work is done when a force causes a displacement: W = F × d."},
+  {id:"s5",subject:"Science",topic:"Atoms & Molecules",q:"The atomic number of an element represents the number of:",options:["Protons","Neutrons","Protons + Neutrons","Electrons only in the outer shell"],correct:"Protons",hint:"It's the number that uniquely identifies an element.",explain:"Atomic number = number of protons in the nucleus, which defines the element."},
+  {id:"s6",subject:"Science",topic:"Structure of the Atom",q:"An electron carries which type of charge?",options:["Negative","Positive","Neutral","Variable"],correct:"Negative",hint:"It is the opposite charge to a proton.",explain:"Electrons are negatively charged particles that orbit the nucleus."},
+  {id:"s7",subject:"Science",topic:"Chemical Reactions",q:"Rusting of iron is an example of a/an:",options:["Oxidation reaction","Reduction reaction","Neutralisation reaction","Displacement reaction"],correct:"Oxidation reaction",hint:"Iron reacts slowly with oxygen and moisture in the air.",explain:"Rusting is a slow oxidation of iron in the presence of oxygen and moisture, forming iron oxide."},
+  {id:"s8",subject:"Science",topic:"Acids, Bases & Salts",q:"What is the pH of pure water?",options:["7","0","14","1"],correct:"7",hint:"This is the neutral point on the pH scale.",explain:"Pure water is neutral, so its pH value is exactly 7."},
+  {id:"s9",subject:"Science",topic:"Life Processes",q:"The process by which green plants make their own food is called:",options:["Photosynthesis","Respiration","Transpiration","Excretion"],correct:"Photosynthesis",hint:"It uses sunlight, water and carbon dioxide.",explain:"Photosynthesis converts CO₂ and water into glucose using sunlight energy captured by chlorophyll."},
+  {id:"s10",subject:"Science",topic:"Light",q:"Which type of mirror is used as a vehicle's side mirror, and why?",options:["Convex — gives a wider field of view","Concave — magnifies the image","Plane — gives a true-size image","Cylindrical — bends light sideways"],correct:"Convex — gives a wider field of view",hint:"Vehicle mirrors need to show a wide area behind the driver.",explain:"Convex mirrors always form a smaller, upright image and show a wider field of view, ideal for vehicles."},
+  {id:"s11",subject:"Science",topic:"Motion",q:"Acceleration is defined as the rate of change of:",options:["Velocity","Distance","Speed only","Force"],correct:"Velocity",hint:"This quantity includes both speed and direction.",explain:"Acceleration = change in velocity ÷ time taken; velocity includes direction, unlike plain speed."},
+  {id:"s12",subject:"Science",topic:"Force & Laws of Motion",q:"F = ma represents Newton's:",options:["Second Law","First Law","Third Law","Law of Gravitation"],correct:"Second Law",hint:"It directly links force, mass and acceleration.",explain:"Newton's Second Law states that Force = mass × acceleration (F = ma)."},
+  {id:"s13",subject:"Science",topic:"Gravitation",q:"The approximate value of g (acceleration due to gravity) on Earth's surface is:",options:["9.8 m/s²","6.7 m/s²","3.8 m/s²","1.6 m/s²"],correct:"9.8 m/s²",hint:"This is the standard NCERT value used in numericals.",explain:"g ≈ 9.8 m/s² near the Earth's surface (1.6 m/s² is the Moon's value, for comparison)."},
+  {id:"s14",subject:"Science",topic:"Chemical Reactions",q:"A reaction where one compound breaks down into two or more simpler substances is called a:",options:["Decomposition reaction","Combination reaction","Displacement reaction","Double displacement reaction"],correct:"Decomposition reaction",hint:"The prefix 'de-' hints at breaking something down.",explain:"Decomposition reactions break a single compound into two or more simpler products, often using heat, light or electricity."},
+  {id:"s15",subject:"Science",topic:"Life Processes",q:"Which organ is primarily responsible for filtering the blood in humans?",options:["Kidney","Liver","Heart","Lung"],correct:"Kidney",hint:"This organ also forms urine.",explain:"The kidneys filter blood to remove wastes and excess substances, forming urine in the process."}
+];
+
+const BOSS_POOL = [
+  {id:"b1",subject:"Math",topic:"Quadratic Equations",q:"A ball's height is given by h(t) = −5t² + 20t (metres). What is the maximum height it reaches?",options:["20 m","15 m","25 m","10 m"],correct:"20 m",hint:"The maximum occurs at t = −b/2a.",explain:"t = −20/(2×−5) = 2s. h(2) = −5(4) + 40 = 20 m."},
+  {id:"b2",subject:"Science",topic:"Force & Laws of Motion",q:"A 1000 kg car accelerates at 2 m/s². What force is required?",options:["2000 N","500 N","1000 N","4000 N"],correct:"2000 N",hint:"Apply F = ma directly.",explain:"F = m × a = 1000 × 2 = 2000 N."},
+  {id:"b3",subject:"Math",topic:"Trigonometry",q:"A 10 m ladder leans against a wall with its foot 6 m from the wall's base. How high up the wall does it reach?",options:["8 m","6 m","10 m","4 m"],correct:"8 m",hint:"Use the Pythagoras theorem.",explain:"Height = √(10² − 6²) = √(100−36) = √64 = 8 m."},
+  {id:"b4",subject:"Science",topic:"Chemical Reactions",q:"In the reaction N₂ + 3H₂ → 2NH₃, how many molecules of H₂ are needed to produce 4 molecules of NH₃?",options:["6","3","4","2"],correct:"6",hint:"Scale the balanced equation's ratio up.",explain:"The ratio is 3H₂ : 2NH₃. To get 4NH₃ (double), you need 2×3 = 6 H₂ molecules."},
+  {id:"b5",subject:"Math",topic:"Quadratic Equations",q:"Two numbers differ by 3, and their product is 40. What is the larger number?",options:["8","5","10","7"],correct:"8",hint:"Let the numbers be x and x−3, then form a quadratic equation.",explain:"x(x−3) = 40 → x² − 3x − 40 = 0 → (x−8)(x+5) = 0 → x = 8."},
+  {id:"b6",subject:"Science",topic:"Gravitation",q:"What is the weight of a 5 kg mass on Earth? (Take g = 10 m/s²)",options:["50 N","5 N","500 N","0.5 N"],correct:"50 N",hint:"Weight = mass × g.",explain:"W = mg = 5 × 10 = 50 N."},
+  {id:"b7",subject:"Math",topic:"Mensuration",q:"Find the volume of a cylindrical tank of radius 7 m and height 10 m. (π = 22/7)",options:["1540 m³","1440 m³","1240 m³","1340 m³"],correct:"1540 m³",hint:"Volume of a cylinder = πr²h.",explain:"V = (22/7) × 7² × 10 = 22 × 7 × 10 = 1540 m³."},
+  {id:"b8",subject:"Science",topic:"Electricity",q:"Ohm's Law relates voltage (V), current (I), and:",options:["Resistance","Power","Charge","Energy"],correct:"Resistance",hint:"The formula is V = I × R.",explain:"Ohm's Law states V = IR, where R is the resistance of the conductor."},
+  {id:"b9",subject:"Math",topic:"Coordinate Geometry",q:"Find the midpoint of the points (2,3) and (8,7).",options:["(5,5)","(6,5)","(5,4)","(4,5)"],correct:"(5,5)",hint:"Average the x-coordinates and the y-coordinates separately.",explain:"Midpoint = ((2+8)/2, (3+7)/2) = (5,5)."},
+  {id:"b10",subject:"Science",topic:"Life Processes",q:"During cellular respiration, the breakdown of glucose mainly releases:",options:["Energy, CO₂ and water","Only water","Only CO₂","Minerals"],correct:"Energy, CO₂ and water",hint:"Recall the respiration equation: glucose + oxygen → ?",explain:"Glucose + O₂ → CO₂ + H₂O + energy — this is the overall equation for cellular respiration."}
+];
+
+/* ========================= STATE ========================= */
+let state = {
+  view: "cover",
+  xp: 0,
+  quizQueue: [],
+  quizIndex: 0,
+  quizAnswers: [],      // {id, correct:boolean, usedHint:boolean}
+  selectedOption: null,
+  answered: false,
+  showHint: false,
+  showConcept: false,
+  mistakeVault: {},     // id -> question object
+  topicStats: {},        // topic -> {correct, total}
+  mainQuizDone: false,
+  bossQueue: [],
+  bossIndex: 0,
+  bossAnswers: [],
+  bossDone: false,
+  revisionQueue: [],
+  revisionIndex: 0,
+  revisionAnswers: [],
+  revisionSourceCount: 0
+};
+
+/* ========================= HELPERS ========================= */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function shuffledOptions(q){ return shuffle(q.options); }
+function level(){ return Math.floor(state.xp/100)+1; }
+function xpIntoLevel(){ return state.xp%100; }
+function recordTopic(topic, correct){
+  if(!state.topicStats[topic]) state.topicStats[topic]={correct:0,total:0};
+  state.topicStats[topic].total++;
+  if(correct) state.topicStats[topic].correct++;
+}
+function masteryFor(topic){
+  const s = state.topicStats[topic];
+  if(!s || s.total===0) return "unattempted";
+  const pct = s.correct/s.total;
+  if(pct>=0.8) return "strong";
+  if(pct>=0.5) return "developing";
+  return "weak";
+}
+function allTopics(){
+  const set = new Set();
+  MAIN_POOL.forEach(q=>set.add(q.topic));
+  return Array.from(set);
+}
+function goto(view){ state.view=view; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+
+/* ========================= QUIZ ENGINE ========================= */
+function startMainQuiz(){
+  state.quizQueue = shuffle(MAIN_POOL).slice(0,20).map(q=>({...q, opts:shuffledOptions(q)}));
+  state.quizIndex = 0;
+  state.quizAnswers = [];
+  state.selectedOption = null;
+  state.answered = false;
+  state.showHint = false;
+  state.showConcept = false;
+  goto("quiz");
+}
+function startBoss(){
+  state.bossQueue = shuffle(BOSS_POOL).map(q=>({...q, opts:shuffledOptions(q)}));
+  state.bossIndex = 0;
+  state.bossAnswers = [];
+  state.selectedOption = null;
+  state.answered = false;
+  state.showHint = false;
+  state.showConcept = false;
+  goto("boss");
+}
+function startRevision(){
+  const weakTopics = allTopics().filter(t=>["weak","developing"].includes(masteryFor(t)));
+  const vaultIds = Object.keys(state.mistakeVault);
+  let source = MAIN_POOL.filter(q=> vaultIds.includes(q.id) || weakTopics.includes(q.topic));
+  if(source.length===0) source = shuffle(MAIN_POOL).slice(0,8);
+  source = shuffle(source).slice(0, Math.min(10, Math.max(5,source.length)));
+  state.revisionSourceCount = source.length;
+  state.revisionQueue = source.map(q=>({...q, opts:shuffledOptions(q)}));
+  state.revisionIndex = 0;
+  state.revisionAnswers = [];
+  state.selectedOption = null;
+  state.answered = false;
+  state.showHint = false;
+  state.showConcept = false;
+  goto("revision");
+}
+
+function currentEngine(){
+  if(state.view==="quiz") return {queueKey:"quizQueue", idxKey:"quizIndex", ansKey:"quizAnswers", xpCorrect:10, xpBonus:5, doneView:"result"};
+  if(state.view==="boss") return {queueKey:"bossQueue", idxKey:"bossIndex", ansKey:"bossAnswers", xpCorrect:20, xpBonus:10, doneView:"bossResult"};
+  if(state.view==="revision") return {queueKey:"revisionQueue", idxKey:"revisionIndex", ansKey:"revisionAnswers", xpCorrect:8, xpBonus:0, doneView:"revisionResult"};
+  return null;
+}
+
+function selectOption(opt){
+  if(state.answered) return;
+  state.selectedOption = opt;
+  render();
+}
+function submitAnswer(){
+  const eng = currentEngine();
+  if(!eng || state.selectedOption===null) return;
+  const q = state[eng.queueKey][state[eng.idxKey]];
+  const isCorrect = state.selectedOption === q.correct;
+  state.answered = true;
+
+  let gained = 0;
+  if(isCorrect){
+    gained = eng.xpCorrect + (!state.showHint ? eng.xpBonus : 0);
+    state.xp += gained;
+  }
+  state[eng.ansKey].push({id:q.id, topic:q.topic, subject:q.subject, correct:isCorrect, usedHint: state.showHint});
+  recordTopic(q.topic, isCorrect);
+
+  if(isCorrect){
+    delete state.mistakeVault[q.id];
+  } else {
+    state.mistakeVault[q.id] = q;
+  }
+  state._lastGained = gained;
+  render();
+}
+function nextQuestion(){
+  const eng = currentEngine();
+  if(!eng) return;
+  state[eng.idxKey]++;
+  state.selectedOption = null;
+  state.answered = false;
+  state.showHint = false;
+  state.showConcept = false;
+  if(state[eng.idxKey] >= state[eng.queueKey].length){
+    if(state.view==="quiz") state.mainQuizDone = true;
+    if(state.view==="boss") state.bossDone = true;
+    goto(eng.doneView);
+  } else {
+    render();
+  }
+}
+
+/* ========================= SIMULATIONS ========================= */
+let sim1 = {force:20, mass:10};
+let sim2 = {speed:20, time:3};
+
+function updateSim1(){
+  sim1.a = (sim1.force/sim1.mass);
+  render();
+}
+function updateSim2(){
+  sim2.d = sim2.speed*sim2.time;
+  render();
+}
+
+/* ========================= RENDER ========================= */
+function render(){
+  const app = document.getElementById("app");
+  app.innerHTML = topBarHTML() + navHTML() + `<div class="screen-enter">${viewHTML()}</div>` + footerHTML();
+  attachHandlers();
+}
+
+function allAnswersCombined(){
+  return [...state.quizAnswers, ...state.bossAnswers, ...state.revisionAnswers];
+}
+function focusTopic(){
+  const topics = allTopics();
+  let worst = null, worstPct = 2;
+  topics.forEach(t=>{
+    const s = state.topicStats[t];
+    if(s && s.total>0){
+      const pct = s.correct/s.total;
+      if(pct < worstPct){ worstPct = pct; worst = t; }
+    }
+  });
+  return worst || "Not started yet";
+}
+function topBarHTML(){
+  if(state.view==="cover") return "";
+  const all = allAnswersCombined();
+  const correct = all.filter(a=>a.correct).length;
+  const acc = all.length ? Math.round((correct/all.length)*100) : 0;
+  return `
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-badge">Σ</div>
+        <div class="brand-name">Math &amp; Science Quest</div>
+      </div>
+      <div class="level-block">
+        <span class="level-chip">LVL ${level()} · ${state.xp} XP</span>
+        <div class="xp-bar-outer"><div class="xp-bar-inner" style="width:${xpIntoLevel()}%"></div></div>
+      </div>
+    </div>
+    <div class="dash-stats">
+      <div class="stat-pill"><div class="sv">${level()}</div><div class="sl">Level</div></div>
+      <div class="stat-pill"><div class="sv">${acc}%</div><div class="sl">Accuracy</div></div>
+      <div class="stat-pill"><div class="sv">${all.length}</div><div class="sl">Questions Done</div></div>
+      <div class="stat-pill"><div class="sv" style="font-size:12.5px;">${focusTopic()}</div><div class="sl">Focus Topic</div></div>
+    </div>
+  </div>`;
+}
+
+function navHTML(){
+  if(state.view==="cover") return "";
+  const bossUnlocked = state.mainQuizDone;
+  const items = [
+    ["quiz","🎯 Quest"],
+    ["vault","🗂 Mistake Vault"],
+    ["map","🗺 Knowledge Map"],
+    ["revision","🔁 Smart Revision"],
+    ["boss","👹 Final Boss"],
+    ["lab","🧪 Lab"]
+  ];
+  return `<div class="nav">` + items.map(([v,label])=>{
+    const active = (state.view===v || (v==="quiz"&&["result"].includes(state.view)) || (v==="boss"&&state.view==="bossResult") || (v==="revision"&&state.view==="revisionResult")) ? "active":"";
+    const disabled = (v==="boss" && !bossUnlocked) ? "disabled" : "";
+    return `<button data-nav="${v}" class="${active}" ${disabled}>${label}${v==="boss"&&!bossUnlocked?" 🔒":""}</button>`;
+  }).join("") + `</div>`;
+}
+
+function footerHTML(){
+  return `<footer class="credit">Built by ${STUDENT_NAME} · ${SCHOOL_NAME}</footer>`;
+}
+
+function viewHTML(){
+  switch(state.view){
+    case "cover": return coverHTML();
+    case "quiz": return quizHTML("quiz");
+    case "result": return resultHTML();
+    case "vault": return vaultHTML();
+    case "map": return mapHTML();
+    case "revision": return state.revisionQueue.length && state.revisionIndex < state.revisionQueue.length ? quizHTML("revision") : revisionIntroHTML();
+    case "revisionResult": return revisionResultHTML();
+    case "boss": return bossGate();
+    case "bossResult": return bossResultHTML();
+    case "lab": return labHTML();
+    default: return "";
+  }
+}
+
+function coverHTML(){
+  return `
+  <div class="card cover">
+    <div class="brand-badge-lg">Σ</div>
+    <div class="kicker">CBSE Grade 9–10 · Adaptive Learning Game</div>
+    <h1>MATH &amp; SCIENCE QUEST</h1>
+    <h1 class="sub">LEVEL UP YOUR THINKING</h1>
+    <div class="chip-row">
+      <span class="chip">🧠 Learn from mistakes</span>
+      <span class="chip">⚡ Earn XP</span>
+      <span class="chip">🗺 Master your topics</span>
+    </div>
+    <div class="cover-meta">
+      <span>20 QUESTIONS</span><span>SHUFFLED EVERY ATTEMPT</span><span>+ FINAL BOSS</span>
+    </div>
+    <button class="btn amber" id="start-btn">START QUEST →</button>
+    <div class="cover-owner">Created by: <b>${STUDENT_NAME}</b><br>Delhi Public School Nacharam, Telangana</div>
+  </div>`;
+}
+
+function trailHTML(queue, answers, currentIdx){
+  let nodes = "";
+  queue.forEach((q,i)=>{
+    let cls = "node";
+    if(i < answers.length){ cls += answers[i].correct ? " correct" : " wrong"; }
+    else if(i===currentIdx){ cls += " current"; }
+    nodes += `<div class="${cls}">${i+1}</div>`;
+    if(i < queue.length-1) nodes += `<div class="seg"></div>`;
+  });
+  return `<div class="trail-wrap"><div class="trail">${nodes}</div></div>`;
+}
+
+function quizHTML(mode){
+  const eng = mode==="quiz"
+    ? {queue:state.quizQueue, idx:state.quizIndex, ans:state.quizAnswers, label:"Quest"}
+    : {queue:state.revisionQueue, idx:state.revisionIndex, ans:state.revisionAnswers, label:"Smart Revision"};
+  if(!eng.queue.length) return `<div class="card"><p>Nothing to show yet.</p></div>`;
+  const q = eng.queue[eng.idx];
+  const tagClass = q.subject==="Math" ? "math":"science";
+
+  let choicesHTML = "";
+  q.opts.forEach(opt=>{
+    let cls = "choice";
+    if(state.selectedOption===opt && !state.answered) cls += " selected";
+    if(state.answered){
+      if(opt===q.correct) cls += " correct-answer";
+      else if(opt===state.selectedOption) cls += " wrong-answer";
+    }
+    choicesHTML += `<button class="${cls}" data-choice="${encodeURIComponent(opt)}" ${state.answered?"disabled":""}>${opt}</button>`;
+  });
+
+  let feedback = "";
+  if(state.answered){
+    const isCorrect = state.selectedOption===q.correct;
+    feedback = `<div class="feedback-box ${isCorrect?"ok":"no"}">
+      ${isCorrect ? "✅ Correct!" : "❌ Not quite — the correct answer is <b>"+q.correct+"</b>."}
+      ${isCorrect && state._lastGained ? `<span class="xp-toast">+${state._lastGained} XP</span>` : ""}
+    </div>`;
+  }
+
+  let hintBox = state.showHint ? `<div class="hint-box">💡 <b>Hint:</b> ${q.hint}</div>` : "";
+  let conceptBox = (state.answered && state.showConcept) ? `<div class="concept-box">📘 <b>Concept:</b> ${q.explain}</div>` : "";
+
+  let actionRow = "";
+  if(!state.answered){
+    actionRow = `
+      <button class="btn secondary" id="hint-btn" ${state.showHint?"disabled":""}>💡 Hint</button>
+      <button class="btn amber" id="submit-btn" ${state.selectedOption===null?"disabled":""}>Submit Answer</button>`;
+  } else {
+    actionRow = `
+      ${!state.selectedOption===q.correct ? "" : ""}
+      <button class="btn secondary" id="concept-btn" ${state.showConcept?"disabled":""}>📘 Explain the Concept</button>
+      <button class="btn amber" id="next-btn">${eng.idx+1>=eng.queue.length ? "Finish →" : "Next Question →"}</button>`;
+  }
+
+  return `
+  <div class="card">
+    <div class="progress-line"><div class="progress-line-inner" style="width:${Math.round((eng.idx/eng.queue.length)*100)}%"></div></div>
+    ${trailHTML(eng.queue, eng.ans, eng.idx)}
+    <div class="q-meta">
+      <span class="tag ${tagClass}">${q.subject} · ${q.topic}</span>
+      <span class="q-count">${eng.label} — Question ${eng.idx+1} of ${eng.queue.length}</span>
+    </div>
+    <div class="question-text">${q.q}</div>
+    <div class="choices">${choicesHTML}</div>
+    ${hintBox}
+    ${feedback}
+    ${conceptBox}
+    <div class="action-row">${actionRow}</div>
+  </div>`;
+}
+
+function scoreBlock(answers, title){
+  const correct = answers.filter(a=>a.correct).length;
+  const total = answers.length;
+  const pct = total ? Math.round((correct/total)*100) : 0;
+  const mathA = answers.filter(a=>a.subject==="Math");
+  const sciA = answers.filter(a=>a.subject==="Science");
+  const mathCorrect = mathA.filter(a=>a.correct).length;
+  const sciCorrect = sciA.filter(a=>a.correct).length;
+  let msg = "Keep practising — you'll get there!";
+  if(pct>=85) msg="Outstanding! You're a Math & Science champion! 🏆";
+  else if(pct>=65) msg="Great work! Just a few gaps to close. 💪";
+  else if(pct>=40) msg="Good start — Smart Revision will help a lot. 📘";
+  return `
+  <div class="score-hero">
+    <div class="eyebrow">${title}</div>
+    <div class="score-num">${correct}/${total}</div>
+    <div class="score-sub">${pct}% correct · ${msg}</div>
+  </div>
+  <div class="split-row">
+    <div class="split-card"><div class="n">${mathCorrect}/${mathA.length}</div><div>Math</div></div>
+    <div class="split-card"><div class="n">${sciCorrect}/${sciA.length}</div><div>Science</div></div>
+  </div>`;
+}
+
+function resultHTML(){
+  return `
+  <div class="card">
+    ${scoreBlock(state.quizAnswers, "Quest Complete")}
+    <div class="action-row" style="justify-content:center;margin-top:10px;">
+      <button class="btn secondary" id="retake-btn">🔁 Retake Quest (shuffled)</button>
+      <button class="btn secondary" id="goto-vault-btn">🗂 View Mistake Vault</button>
+      <button class="btn secondary" id="goto-map-btn">🗺 View Knowledge Map</button>
+      <button class="btn amber" id="goto-boss-btn">👹 Enter Final Boss</button>
+    </div>
+  </div>`;
+}
+
+function bossResultHTML(){
+  return `
+  <div class="card">
+    ${scoreBlock(state.bossAnswers, "Final Boss Defeated")}
+    <div class="action-row" style="justify-content:center;margin-top:10px;">
+      <button class="btn secondary" id="retake-boss-btn">🔁 Rematch the Boss</button>
+      <button class="btn secondary" id="goto-map-btn">🗺 View Knowledge Map</button>
+    </div>
+  </div>`;
+}
+
+function revisionIntroHTML(){
+  const weakTopics = allTopics().filter(t=>["weak","developing"].includes(masteryFor(t)));
+  const vaultCount = Object.keys(state.mistakeVault).length;
+  return `
+  <div class="card">
+    <div class="eyebrow">Smart Revision</div>
+    <h2>Focused practice, built from your data</h2>
+    <p style="color:var(--ink-soft);font-size:14px;line-height:1.6;">
+      Smart Revision pulls questions from your <b>Mistake Vault</b> (${vaultCount} saved) and any topics marked
+      <b>Developing</b> or <b>Weak</b> on your Knowledge Map (${weakTopics.length ? weakTopics.join(", ") : "none yet"}).
+      Complete the Quest at least once so there's data to learn from.
+    </p>
+    <button class="btn amber" id="start-revision-btn">Generate My Revision Set →</button>
+  </div>`;
+}
+function revisionResultHTML(){
+  return `
+  <div class="card">
+    ${scoreBlock(state.revisionAnswers, "Revision Round Complete")}
+    <div class="action-row" style="justify-content:center;margin-top:10px;">
+      <button class="btn secondary" id="retake-revision-btn">🔁 New Revision Set</button>
+      <button class="btn secondary" id="goto-map-btn">🗺 View Knowledge Map</button>
+    </div>
+  </div>`;
+}
+
+function vaultHTML(){
+  const items = Object.values(state.mistakeVault);
+  if(!items.length){
+    return `<div class="card"><div class="empty-state"><div class="ico">🗂</div><h3>Your Mistake Vault is empty</h3><p>Wrong answers from the Quest and Final Boss will be saved here automatically.</p></div></div>`;
+  }
+  return `<div class="card">
+    <div class="eyebrow">Mistake Vault</div>
+    <h2>${items.length} case${items.length>1?"s":""} open</h2>
+    ${items.map((q,i)=>`
+      <div class="vault-item">
+        <div class="case-label"><span>CASE #${String(i+1).padStart(3,"0")} · ${q.subject.toUpperCase()}</span><span>${q.topic}</span></div>
+        <div class="vq">${q.q}</div>
+        <div class="va">Correct answer: <b>${q.correct}</b></div>
+      </div>`).join("")}
+    <div class="action-row"><button class="btn amber" id="from-vault-revision-btn">🔁 Practise These Now</button></div>
+  </div>`;
+}
+
+function mapHTML(){
+  const topics = allTopics();
+  const order = {weak:0, developing:1, unattempted:2, strong:3};
+  const sorted = topics.slice().sort((a,b)=>order[masteryFor(a)]-order[masteryFor(b)]);
+  const iconMap = {strong:"🏆",developing:"🌱",weak:"🔥",unattempted:"✨"};
+  const cards = sorted.map(t=>{
+    const m = masteryFor(t);
+    const s = state.topicStats[t];
+    const pct = s && s.total ? Math.round((s.correct/s.total)*100) : null;
+    const labelMap = {strong:"Strong",developing:"Developing",weak:"Weak",unattempted:"Unexplored"};
+    return `<div class="topic-card ${m}">
+      <div class="region-ico">${iconMap[m]}</div>
+      <h4>${t}</h4>
+      <div class="pct">${pct===null?"—":pct+"%"}</div>
+      <div class="region-bar"><div class="region-bar-inner" style="width:${pct===null?0:pct}%"></div></div>
+      <span class="lab">${labelMap[m]}</span>
+    </div>`;
+  }).join("");
+  return `<div class="card">
+    <div class="eyebrow">Knowledge Map</div>
+    <h2>Your topic territory</h2>
+    <p style="color:var(--ink-soft);font-size:13.5px;margin-top:-4px;">Based on your accuracy across the Quest, Smart Revision, and Final Boss.</p>
+    <div class="map-legend">
+      <span>🏆 Strong ≥80%</span><span>🌱 Developing ≥50%</span><span>🔥 Weak &lt;50%</span><span>✨ Unexplored</span>
+    </div>
+    <div class="topic-grid">${cards}</div>
+  </div>`;
+}
+
+function bossGate(){
+  if(!state.mainQuizDone){
+    return `<div class="card locked-card">
+      <div class="ico">🔒</div>
+      <h3>The Final Boss is locked</h3>
+      <p style="color:var(--ink-soft);">Finish the main 20-question Quest first to unlock this harder, mixed Maths + Science challenge.</p>
+      <button class="btn amber" id="goto-quiz-btn" style="margin-top:14px;">Go to the Quest →</button>
+    </div>`;
+  }
+  if(!state.bossQueue.length || state.bossDone){
+    return `<div class="card">
+      <div class="boss-banner">
+        <div class="bb-title">👹 FINAL BOSS</div>
+        <div class="bb-sub">10 CHALLENGES · 2× XP</div>
+      </div>
+      <p style="color:var(--ink-soft);font-size:14px;line-height:1.6;">Tougher, application-style questions mixing Grade 9 foundations with Grade 10-style problem solving. Every correct answer here is worth double XP.</p>
+      <button class="btn coral" id="start-boss-btn">Begin Final Boss →</button>
+    </div>`;
+  }
+  return quizHTML_boss();
+}
+
+function quizHTML_boss(){
+  const q = state.bossQueue[state.bossIndex];
+  const tagClass = "boss";
+  let choicesHTML = "";
+  q.opts.forEach(opt=>{
+    let cls = "choice";
+    if(state.selectedOption===opt && !state.answered) cls += " selected";
+    if(state.answered){
+      if(opt===q.correct) cls += " correct-answer";
+      else if(opt===state.selectedOption) cls += " wrong-answer";
+    }
+    choicesHTML += `<button class="${cls}" data-choice="${encodeURIComponent(opt)}" ${state.answered?"disabled":""}>${opt}</button>`;
+  });
+  let feedback = "";
+  if(state.answered){
+    const isCorrect = state.selectedOption===q.correct;
+    feedback = `<div class="feedback-box ${isCorrect?"ok":"no"}">
+      ${isCorrect ? "✅ Correct!" : "❌ Not quite — the correct answer is <b>"+q.correct+"</b>."}
+      ${isCorrect && state._lastGained ? `<span class="xp-toast">+${state._lastGained} XP</span>` : ""}
+    </div>`;
+  }
+  let hintBox = state.showHint ? `<div class="hint-box">💡 <b>Hint:</b> ${q.hint}</div>` : "";
+  let conceptBox = (state.answered && state.showConcept) ? `<div class="concept-box">📘 <b>Concept:</b> ${q.explain}</div>` : "";
+  let actionRow = "";
+  if(!state.answered){
+    actionRow = `
+      <button class="btn secondary" id="hint-btn" ${state.showHint?"disabled":""}>💡 Hint</button>
+      <button class="btn coral" id="submit-btn" ${state.selectedOption===null?"disabled":""}>Submit Answer</button>`;
+  } else {
+    actionRow = `
+      <button class="btn secondary" id="concept-btn" ${state.showConcept?"disabled":""}>📘 Explain the Concept</button>
+      <button class="btn coral" id="next-btn">${state.bossIndex+1>=state.bossQueue.length ? "Finish Boss →" : "Next Question →"}</button>`;
+  }
+  return `
+  <div class="card">
+    <div class="boss-banner">
+      <div class="bb-title">👹 FINAL BOSS</div>
+      <div class="bb-sub">10 CHALLENGES · 2× XP</div>
+    </div>
+    <div class="progress-line"><div class="progress-line-inner" style="width:${Math.round((state.bossIndex/state.bossQueue.length)*100)}%;background:linear-gradient(90deg,var(--violet),var(--coral));"></div></div>
+    ${trailHTML(state.bossQueue, state.bossAnswers, state.bossIndex)}
+    <div class="q-meta">
+      <span class="tag ${tagClass}">${q.subject} · ${q.topic}</span>
+      <span class="q-count">Boss Question ${state.bossIndex+1} of ${state.bossQueue.length}</span>
+    </div>
+    <div class="question-text">${q.q}</div>
+    <div class="choices">${choicesHTML}</div>
+    ${hintBox}${feedback}${conceptBox}
+    <div class="action-row">${actionRow}</div>
+  </div>`;
+}
+
+function labHTML(){
+  const a1 = (sim1.force/sim1.mass).toFixed(2);
+  const pos1 = Math.min(78, a1*6);
+  const d2 = sim2.speed*sim2.time;
+  const pos2 = Math.min(78, d2/2);
+  return `
+  <div class="card">
+    <div class="eyebrow">Science Lab</div>
+    <h2>Interactive simulations</h2>
+    <p style="color:var(--ink-soft);font-size:13.5px;">Drag the sliders and watch the readouts and the stage respond in real time.</p>
+  </div>
+
+  <div class="sim-card">
+    <div class="sim-title"><h3 style="margin:0;">⚙️ Force, Mass &amp; Acceleration</h3></div>
+    <div class="formula-strip">Force + Mass → Acceleration &nbsp;·&nbsp; a = F ÷ m</div>
+    <div class="sim-stage"><div class="sim-object" style="left:${pos1}%;">🚗</div></div>
+    <div class="sim-controls">
+      <div class="sim-control">
+        <label>Force (N) <span>${sim1.force} N</span></label>
+        <input type="range" min="5" max="100" value="${sim1.force}" id="sim1-force">
+      </div>
+      <div class="sim-control">
+        <label>Mass (kg) <span>${sim1.mass} kg</span></label>
+        <input type="range" min="1" max="50" value="${sim1.mass}" id="sim1-mass">
+      </div>
+    </div>
+    <div class="sim-readout">
+      <div class="r"><div class="v">${sim1.force} N</div><div class="l">Force</div></div>
+      <div class="r"><div class="v">${sim1.mass} kg</div><div class="l">Mass</div></div>
+      <div class="r"><div class="v">${a1} m/s²</div><div class="l">Acceleration</div></div>
+    </div>
+  </div>
+
+  <div class="sim-card">
+    <div class="sim-title"><h3 style="margin:0;">🏁 Speed, Distance &amp; Time</h3></div>
+    <div class="formula-strip">Speed + Time → Distance &nbsp;·&nbsp; d = s × t</div>
+    <div class="sim-stage"><div class="sim-object" style="left:${pos2}%;">🏃</div></div>
+    <div class="sim-controls">
+      <div class="sim-control">
+        <label>Speed (m/s) <span>${sim2.speed} m/s</span></label>
+        <input type="range" min="1" max="40" value="${sim2.speed}" id="sim2-speed">
+      </div>
+      <div class="sim-control">
+        <label>Time (s) <span>${sim2.time} s</span></label>
+        <input type="range" min="1" max="10" value="${sim2.time}" id="sim2-time">
+      </div>
+    </div>
+    <div class="sim-readout">
+      <div class="r"><div class="v">${sim2.speed} m/s</div><div class="l">Speed</div></div>
+      <div class="r"><div class="v">${sim2.time} s</div><div class="l">Time</div></div>
+      <div class="r"><div class="v">${d2} m</div><div class="l">Distance</div></div>
+    </div>
+  </div>`;
+}
+
+/* ========================= EVENTS ========================= */
+function attachHandlers(){
+  const app = document.getElementById("app");
+
+  const startBtn = document.getElementById("start-btn");
+  if(startBtn) startBtn.onclick = startMainQuiz;
+
+  app.querySelectorAll("[data-nav]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const v = btn.getAttribute("data-nav");
+      if(v==="quiz"){
+        if(!state.quizQueue.length || state.quizIndex>=state.quizQueue.length) startMainQuiz();
+        else goto("quiz");
+      } else if(v==="boss"){
+        if(state.mainQuizDone) goto("boss");
+      } else {
+        goto(v);
+      }
+    };
+  });
+
+  app.querySelectorAll("[data-choice]").forEach(btn=>{
+    btn.onclick = ()=> selectOption(decodeURIComponent(btn.getAttribute("data-choice")));
+  });
+
+  const hintBtn = document.getElementById("hint-btn");
+  if(hintBtn) hintBtn.onclick = ()=>{ state.showHint = true; render(); };
+
+  const conceptBtn = document.getElementById("concept-btn");
+  if(conceptBtn) conceptBtn.onclick = ()=>{ state.showConcept = true; render(); };
+
+  const submitBtn = document.getElementById("submit-btn");
+  if(submitBtn) submitBtn.onclick = submitAnswer;
+
+  const nextBtn = document.getElementById("next-btn");
+  if(nextBtn) nextBtn.onclick = nextQuestion;
+
+  const retakeBtn = document.getElementById("retake-btn");
+  if(retakeBtn) retakeBtn.onclick = startMainQuiz;
+
+  const gotoVault = document.getElementById("goto-vault-btn");
+  if(gotoVault) gotoVault.onclick = ()=>goto("vault");
+
+  const gotoMap = document.getElementById("goto-map-btn");
+  if(gotoMap) gotoMap.onclick = ()=>goto("map");
+
+  const gotoBoss = document.getElementById("goto-boss-btn");
+  if(gotoBoss) gotoBoss.onclick = ()=>goto("boss");
+
+  const gotoQuiz = document.getElementById("goto-quiz-btn");
+  if(gotoQuiz) gotoQuiz.onclick = ()=>goto("quiz");
+
+  const startBoss = document.getElementById("start-boss-btn");
+  if(startBoss) startBoss.onclick = startBoss_fn;
+
+  const retakeBoss = document.getElementById("retake-boss-btn");
+  if(retakeBoss) retakeBoss.onclick = startBoss_fn;
+
+  const startRevisionBtn = document.getElementById("start-revision-btn");
+  if(startRevisionBtn) startRevisionBtn.onclick = startRevision;
+
+  const retakeRevisionBtn = document.getElementById("retake-revision-btn");
+  if(retakeRevisionBtn) retakeRevisionBtn.onclick = startRevision;
+
+  const fromVaultRevision = document.getElementById("from-vault-revision-btn");
+  if(fromVaultRevision) fromVaultRevision.onclick = startRevision;
+
+  const s1f = document.getElementById("sim1-force");
+  if(s1f) s1f.oninput = (e)=>{ sim1.force = parseInt(e.target.value); updateSim1(); };
+  const s1m = document.getElementById("sim1-mass");
+  if(s1m) s1m.oninput = (e)=>{ sim1.mass = parseInt(e.target.value); updateSim1(); };
+  const s2s = document.getElementById("sim2-speed");
+  if(s2s) s2s.oninput = (e)=>{ sim2.speed = parseInt(e.target.value); updateSim2(); };
+  const s2t = document.getElementById("sim2-time");
+  if(s2t) s2t.oninput = (e)=>{ sim2.time = parseInt(e.target.value); updateSim2(); };
+}
+function startBoss_fn(){ startBoss(); }
+
+render();
+</script>
+</body>
+</html>
